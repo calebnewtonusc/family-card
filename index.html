@@ -182,7 +182,8 @@
           });
         let card;
         try {
-          let b = new URLSearchParams(location.search)
+          // The card lives after the #, which browsers never send to the server.
+          let b = new URLSearchParams(location.hash.slice(1))
             .get("c")
             .replace(/-/g, "+")
             .replace(/_/g, "/");
