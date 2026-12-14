@@ -4,7 +4,13 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
-    <title>Family care card</title>
+    <meta name="referrer" content="no-referrer" />
+    <!-- connect-src must list SERVER_URL (set in the script below). Change both together. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src http://localhost:8790; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <title>Family card</title>
     <style>
       :root {
         --yale: #1c466f;
@@ -13,6 +19,8 @@
         --mist: #5f6b7e;
         --cloud: #f0f4f8;
         --silver: #bfc0c0;
+        --ok: #2f6b3f;
+        --bad: #9b2c2c;
       }
       * {
         box-sizing: border-box;
@@ -23,32 +31,23 @@
         color: var(--ink);
         font:
           18px/1.45 system-ui,
-          system-ui,
           sans-serif;
       }
       main {
         max-width: 560px;
         margin: 0 auto;
-        padding: 24px 20px 48px;
+        padding: 24px 16px 48px;
       }
       .brand {
-        display: flex;
-        align-items: center;
-        gap: 8px;
         color: var(--yale);
         font:
           24px Georgia,
-          Georgia,
           serif;
-        text-decoration: none;
-      }
-      .brand img {
-        height: 28px;
       }
       .card {
         background: #fff;
         border-radius: 24px;
-        padding: 24px;
+        padding: 24px 20px;
         margin-top: 20px;
         box-shadow: 0 10px 40px -20px #2d314240;
       }
@@ -62,14 +61,27 @@
       }
       h1 {
         font:
-          600 32px/1.15 Georgia,
-          Georgia,
+          600 30px/1.15 Georgia,
           serif;
         margin: 6px 0 8px;
+        overflow-wrap: anywhere;
+      }
+      .for {
+        color: var(--dusk);
+        font-weight: 600;
+      }
+      .deadline {
+        margin-top: 6px;
+      }
+      .deadline small {
+        display: block;
+        color: var(--mist);
+        font-size: 15px;
       }
       .status {
         font-weight: 600;
         color: var(--yale);
+        margin-top: 10px;
       }
       .last {
         color: var(--mist);
@@ -92,13 +104,41 @@
       .row b {
         font-weight: 600;
       }
-      .row.done span:first-child {
-        color: var(--mist);
-        text-decoration: line-through;
-      }
       .row.open {
         background: #fff;
         border: 1.5px dashed var(--yale);
+      }
+      .step {
+        background: var(--cloud);
+        border-radius: 16px;
+        padding: 14px 16px;
+      }
+      .step.open {
+        background: #fff;
+        border: 1.5px solid var(--yale);
+      }
+      .step-text {
+        font-weight: 600;
+        overflow-wrap: anywhere;
+      }
+      .step.done .step-text {
+        color: var(--mist);
+        text-decoration: line-through;
+        font-weight: 400;
+      }
+      .step-meta {
+        color: var(--mist);
+        font-size: 15px;
+        margin-top: 2px;
+      }
+      .step-done-by {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: 6px;
+        color: var(--ok);
+        font-weight: 600;
       }
       .section {
         background: var(--cloud);
@@ -120,40 +160,143 @@
         display: grid;
         gap: 6px;
       }
+      .empty {
+        margin-top: 18px;
+        color: var(--mist);
+      }
       .note {
         color: var(--mist);
         font-size: 15px;
         margin-top: 24px;
       }
-      a.btn {
+      button {
+        font: inherit;
+        cursor: pointer;
+      }
+      a.btn,
+      .big {
         display: block;
+        width: 100%;
         text-align: center;
-        margin-top: 20px;
-        padding: 15px;
+        margin-top: 12px;
+        padding: 16px;
+        border: 0;
         border-radius: 999px;
         background: var(--yale);
         color: #fff;
         font-weight: 600;
         text-decoration: none;
       }
-      .err {
+      a.btn {
         margin-top: 20px;
+      }
+      .big:disabled {
+        opacity: 0.55;
+        cursor: default;
+      }
+      .big:focus-visible,
+      .link:focus-visible,
+      a.btn:focus-visible {
+        outline: 3px solid var(--dusk);
+        outline-offset: 3px;
+      }
+      .link {
+        background: none;
+        border: 0;
+        padding: 6px 2px;
+        color: var(--yale);
+        text-decoration: underline;
+        font-weight: 600;
+      }
+      .me {
+        margin-top: 16px;
+        color: var(--dusk);
+      }
+      .ask {
+        margin-top: 16px;
+        background: #fff;
+        border-radius: 20px;
+        padding: 18px 20px;
+        border: 1.5px solid var(--yale);
+      }
+      .ask label {
+        display: block;
+        font-weight: 600;
+      }
+      .ask p {
+        margin: 2px 0 10px;
+        color: var(--mist);
+        font-size: 15px;
+      }
+      .ask input {
+        width: 100%;
+        font: inherit;
+        padding: 12px 14px;
+        border-radius: 12px;
+        border: 1.5px solid var(--silver);
+      }
+      .msg {
+        margin-top: 14px;
+        padding: 12px 16px;
+        border-radius: 14px;
+        font-weight: 600;
+      }
+      .msg:empty {
+        display: none;
+      }
+      .msg.ok {
+        background: #e6f2e9;
+        color: var(--ok);
+      }
+      .msg.bad {
+        background: #f8e6e6;
+        color: var(--bad);
       }
     </style>
   </head>
   <body>
     <main>
-      <div class="brand">Family care card</div>
+      <div class="brand">Family card</div>
+      <div id="who"></div>
+      <div id="msg" class="msg" role="status" aria-live="polite"></div>
       <div id="out"></div>
       <p class="note">
         This card was shared in a family group chat from an iMessage app
-        concept. On an iPhone with the app, tap the card in Messages to pitch
-        in. A concept by Caleb Newton, not an official Florence app.
+        concept. A concept by Caleb Newton, not an official Florence app.
       </p>
     </main>
     <script>
       (function () {
-        const out = document.getElementById("out");
+        // Where shared cards live. Local for development; this becomes the
+        // deployed card server's URL (and connect-src in the CSP above with it).
+        const SERVER_URL = "http://localhost:8790";
+
+        // Nothing in this script logs a card, a name or a token: cards hold
+        // health details. Keep it that way.
+        const NAME_KEY = "familyCard.name";
+        const TOKEN_SHAPE = /^[A-Za-z0-9_-]{32}$/;
+        const MAX_NAME = 40;
+
+        // Storage that survives private windows (Amber Circles' pattern).
+        const store = {
+          get(key) {
+            try {
+              return localStorage.getItem(key);
+            } catch {
+              return null;
+            }
+          },
+          set(key, value) {
+            try {
+              localStorage.setItem(key, value);
+            } catch {
+              /* private mode: the name is asked again next visit */
+            }
+          },
+        };
+
+        // ---------- reading a card ----------
+
         const esc = (s) =>
           String(s ?? "").replace(
             /[&<>"']/g,
@@ -166,200 +309,561 @@
                 "'": "&#39;",
               })[c],
           );
-        const when = (t) =>
-          new Date(t * 1000).toLocaleString([], {
+        // The iPhone app sends seconds since 1970; Florence may send ISO strings.
+        const toMs = (v) =>
+          typeof v === "number"
+            ? v * 1000
+            : typeof v === "string"
+              ? Date.parse(v)
+              : NaN;
+        const has = (v) => v != null && !Number.isNaN(toMs(v));
+        const fmt = (v, o) => new Date(toMs(v)).toLocaleString([], o);
+        const when = (v) =>
+          fmt(v, {
             weekday: "long",
             month: "long",
             day: "numeric",
             hour: "numeric",
             minute: "2-digit",
           });
-        const clock = (t) =>
-          new Date(t * 1000).toLocaleString([], {
-            weekday: "short",
-            hour: "numeric",
-            minute: "2-digit",
-          });
-        let card;
-        try {
-          // The card lives after the #, which browsers never send to the server.
-          let b = new URLSearchParams(location.hash.slice(1))
-            .get("c")
-            .replace(/-/g, "+")
-            .replace(/_/g, "/");
-          while (b.length % 4) b += "=";
-          const bytes = Uint8Array.from(atob(b), (ch) => ch.charCodeAt(0));
-          card = JSON.parse(new TextDecoder().decode(bytes));
-        } catch (e) {
+        const clock = (v) =>
+          fmt(v, { weekday: "short", hour: "numeric", minute: "2-digit" });
+        const shortDay = (v) =>
+          fmt(v, { weekday: "short", month: "short", day: "numeric" });
+        const sameName = (a, b) =>
+          !!a &&
+          !!b &&
+          String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
+        const cleanName = (raw) =>
+          String(raw ?? "")
+            .replace(/\s+/g, " ")
+            .trim()
+            .slice(0, MAX_NAME);
+
+        const KIND_LABEL = {
+          appointment: "Appointment",
+          checklist: "Checklist",
+          meds: "Meds",
+          pickTime: "Pick a time",
+          careCard: "Care card",
+          handoff: "Handoff",
+        };
+
+        // Same wording as Card.status in the iPhone app.
+        function checklistStatus(items) {
+          if (!items.length) return "";
+          const open = items.filter((i) => !i.doneBy);
+          if (!open.length) return "All " + items.length + " done";
+          const nobody = open.filter((i) => !i.owner).length;
+          return nobody === 0
+            ? open.length + " left, everyone has theirs"
+            : open.length + " left, " + nobody + " nobody has yet";
+        }
+
+        function stepHTML(i, live, me, busy) {
+          const off = busy ? " disabled" : "";
+          if (i.doneBy) {
+            const mine = live && sameName(i.doneBy, me);
+            return (
+              '<div class="step done"><div class="step-text">' +
+              esc(i.text) +
+              '</div><div class="step-done-by"><span>Done by ' +
+              esc(i.doneBy) +
+              "</span>" +
+              (mine
+                ? '<button class="link" data-undo="' +
+                  esc(i.id) +
+                  '"' +
+                  off +
+                  ">Undo</button>"
+                : "") +
+              "</div></div>"
+            );
+          }
+          const meta = [
+            i.owner ? esc(i.owner) + " has it" : "Nobody has this yet",
+            has(i.due) ? "due " + esc(shortDay(i.due)) : "",
+          ]
+            .filter(Boolean)
+            .join(", ");
+          return (
+            '<div class="step open"><div class="step-text">' +
+            esc(i.text) +
+            '</div><div class="step-meta">' +
+            meta +
+            "</div>" +
+            (live
+              ? '<button class="big" data-done="' +
+                esc(i.id) +
+                '"' +
+                off +
+                ">Mark done</button>"
+              : "") +
+            "</div>"
+          );
+        }
+
+        /// The whole card as HTML. opts.live adds the buttons (checklists only).
+        function renderCard(card, opts) {
+          opts = opts || {};
+          const kindLabel = KIND_LABEL[card.kind] || "Card";
+          const title = card.title || kindLabel;
+          const who = card.who && !sameName(card.who, "Me") ? card.who : "";
+          let headline = who ? who + ": " + title : title;
+          let lines = "",
+            status = "",
+            body = "";
+
+          if (card.kind === "checklist") {
+            headline = title;
+            const items = card.items || [];
+            if (who) lines += '<div class="for">For ' + esc(who) + "</div>";
+            if (has(card.when))
+              lines +=
+                '<div class="deadline">Deadline: ' +
+                esc(when(card.when)) +
+                (card.dateChecked === false
+                  ? "<small>Read from a letter. Check it against the paper.</small>"
+                  : "") +
+                "</div>";
+            status = checklistStatus(items);
+            body = items.length
+              ? '<div class="rows">' +
+                items
+                  .map((i) => stepHTML(i, !!opts.live, opts.me, opts.busy))
+                  .join("") +
+                "</div>"
+              : '<p class="empty">No steps on this card yet.</p>';
+          } else if (card.kind === "careCard") {
+            headline = who ? who + "'s care card" : "Care card";
+            body =
+              '<div class="rows">' +
+              (card.sections || [])
+                .filter((s) => String(s.body || "").trim())
+                .map(
+                  (s) =>
+                    '<div class="section' +
+                    (s.label === "Allergies" ? " alert" : "") +
+                    '"><div class="kind">' +
+                    esc(s.label) +
+                    "</div>" +
+                    esc(s.body).replace(
+                      /(\+?\d[\d\s().-]{8,}\d)/g,
+                      (n) =>
+                        '<a href="tel:' +
+                        n.replace(/[^\d+]/g, "") +
+                        '" style="color:inherit">' +
+                        n +
+                        "</a>",
+                    ) +
+                    "</div>",
+                )
+                .join("") +
+              "</div>";
+          } else if (card.kind === "meds") {
+            headline = who ? who + "'s " + title : title;
+            const doses = (card.doses || [])
+              .slice()
+              .sort((a, b) => toMs(b.at) - toMs(a.at));
+            status = doses.length
+              ? "Last given " + clock(doses[0].at) + " by " + doses[0].by
+              : "No dose logged yet";
+            if (doses.length && card.everyHours)
+              body +=
+                '<div class="facts"><div>Next dose ' +
+                esc(clock(toMs(doses[0].at) / 1000 + card.everyHours * 3600)) +
+                "</div></div>";
+            body +=
+              '<div class="rows">' +
+              doses
+                .slice(0, 8)
+                .map(
+                  (d) =>
+                    '<div class="row"><span>' +
+                    esc(clock(d.at)) +
+                    "</span><b>" +
+                    esc(d.by) +
+                    "</b></div>",
+                )
+                .join("") +
+              "</div>";
+          } else if (card.kind === "appointment") {
+            const claims = card.claims || [];
+            const open = claims
+              .filter((c) => !c.by)
+              .map((c) => String(c.role).toLowerCase());
+            status = !claims.length
+              ? ""
+              : open.length
+                ? "Still need: " + open.join(", ")
+                : "Everyone's covered";
+            body =
+              '<div class="facts">' +
+              (has(card.when)
+                ? "<div>" + esc(when(card.when)) + "</div>"
+                : "") +
+              (card.place ? "<div>" + esc(card.place) + "</div>" : "") +
+              (card.notes ? "<div>" + esc(card.notes) + "</div>" : "") +
+              '</div><div class="rows">' +
+              claims
+                .map(
+                  (c) =>
+                    '<div class="row' +
+                    (c.by ? "" : " open") +
+                    '"><span>' +
+                    esc(c.role) +
+                    "</span><b>" +
+                    esc(c.by || "Who can?") +
+                    "</b></div>",
+                )
+                .join("") +
+              "</div>";
+          } else if (card.kind === "pickTime") {
+            const options = card.options || [];
+            const best = options
+              .filter((o) => (o.yes || []).length)
+              .sort(
+                (a, b) =>
+                  b.yes.length - a.yes.length || toMs(a.at) - toMs(b.at),
+              )[0];
+            status = best
+              ? clock(best.at) + " works for " + best.yes.length
+              : "Nobody has picked yet";
+            body =
+              '<div class="rows">' +
+              options
+                .map(
+                  (o) =>
+                    '<div class="row"><span>' +
+                    esc(when(o.at)) +
+                    "</span><b>" +
+                    esc((o.yes || []).join(", ") || "Nobody yet") +
+                    "</b></div>",
+                )
+                .join("") +
+              "</div>";
+          }
+
+          return (
+            '<div class="card"><div class="kind">' +
+            esc(kindLabel) +
+            "</div><h1>" +
+            esc(headline) +
+            "</h1>" +
+            lines +
+            (status ? '<div class="status">' + esc(status) + "</div>" : "") +
+            (card.lastAction
+              ? '<div class="last">' + esc(card.lastAction) + "</div>"
+              : "") +
+            body +
+            "</div>"
+          );
+        }
+
+        // ---------- changing a card ----------
+
+        /// A copy of the card with one step marked done (or undone) by `me`,
+        /// or {error} when that can't happen on this copy. Same lastAction
+        /// and publicAction wording as Store.toggle in the iPhone app.
+        function applyDone(card, itemId, done, me) {
+          const next = JSON.parse(JSON.stringify(card));
+          const item = (next.items || []).find((i) => i && i.id === itemId);
+          if (!item) return { error: "That step isn't on the card anymore." };
+          if (done && item.doneBy)
+            return sameName(item.doneBy, me)
+              ? { error: "You already marked that one done." }
+              : { error: item.doneBy + " already did that one." };
+          if (!done && !item.doneBy)
+            return { error: "That step is already open again." };
+          if (!done && !sameName(item.doneBy, me))
+            return { error: "Only " + item.doneBy + " can undo that one." };
+          item.doneBy = done ? me : null;
+          next.lastAction = done
+            ? me + ' did "' + item.text + '"'
+            : me + ' reopened "' + item.text + '"';
+          next.publicAction = done
+            ? me + " checked off a step"
+            : me + " reopened a step";
+          return { card: next };
+        }
+
+        const NO_TRACE = {
+          cache: "no-store",
+          credentials: "omit",
+          referrerPolicy: "no-referrer",
+        };
+        const cardURL = (token) =>
+          SERVER_URL + "/cards/" + encodeURIComponent(token);
+
+        async function readJSON(res) {
+          try {
+            return await res.json();
+          } catch {
+            return null;
+          }
+        }
+
+        /// GET /cards/:token. Resolves {card, version}; throws {status}.
+        async function fetchCard(token, fetchImpl) {
+          let res;
+          try {
+            res = await fetchImpl(cardURL(token), NO_TRACE);
+          } catch {
+            throw { status: 0 };
+          }
+          if (!res.ok) throw { status: res.status };
+          const data = await readJSON(res);
+          if (!data || !data.card || !Number.isInteger(data.version))
+            throw { status: 502 };
+          return data;
+        }
+
+        async function putCard(token, card, baseVersion, fetchImpl) {
+          try {
+            return await fetchImpl(cardURL(token), {
+              ...NO_TRACE,
+              method: "PUT",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ card, baseVersion }),
+            });
+          } catch {
+            return { ok: false, status: 0 };
+          }
+        }
+
+        function problem(status) {
+          if (status === 0)
+            return "Couldn't reach the card. Check your connection and try again.";
+          if (status === 404)
+            return "This card is gone, or the link is wrong. Ask whoever shared it to send it again.";
+          if (status === 409)
+            return "Someone else changed the card at the same moment. Reload and try again.";
+          if (status === 413) return "The card is too full to save that.";
+          return "Something went wrong saving that. Try again in a moment.";
+        }
+
+        /// Mark a step done or undone and save it with PUT {card, baseVersion}.
+        /// On a 409 it reloads the card and tries once more on the fresh copy.
+        /// Resolves {ok, state, message}; state is the newest {card, version}.
+        async function saveDone(token, state, itemId, done, me, fetchImpl) {
+          let current = state;
+          for (let attempt = 0; attempt < 2; attempt++) {
+            if (attempt === 1) {
+              try {
+                current = await fetchCard(token, fetchImpl);
+              } catch (e) {
+                return {
+                  ok: false,
+                  state: current,
+                  message: problem(e.status),
+                };
+              }
+            }
+            const change = applyDone(current.card, itemId, done, me);
+            if (change.error)
+              return { ok: false, state: current, message: change.error };
+            const res = await putCard(
+              token,
+              change.card,
+              current.version,
+              fetchImpl,
+            );
+            if (res.ok) {
+              const saved = await readJSON(res);
+              if (saved && saved.card && Number.isInteger(saved.version))
+                return {
+                  ok: true,
+                  state: saved,
+                  message: done
+                    ? "Marked done. Thank you!"
+                    : "Undone. That step is open again.",
+                };
+              return { ok: false, state: current, message: problem(502) };
+            }
+            if (res.status !== 409 || attempt === 1)
+              return {
+                ok: false,
+                state: current,
+                message: problem(res.status),
+              };
+          }
+        }
+
+        // Lets a test run this page's own logic instead of a copy of it.
+        window.FamilyCard = {
+          SERVER_URL,
+          applyDone,
+          fetchCard,
+          saveDone,
+          renderCard,
+          checklistStatus,
+          cleanName,
+        };
+        if (window.FAMILY_CARD_TEST) return;
+
+        // ---------- the page ----------
+
+        const out = document.getElementById("out");
+        const whoEl = document.getElementById("who");
+        const msgEl = document.getElementById("msg");
+        const helpLink =
+          '<a class="btn" href="sms:+17858934136">Text Florence for help with this</a>';
+        const say = (text, kind) => {
+          msgEl.className = "msg" + (kind ? " " + kind : "");
+          msgEl.textContent = text || "";
+        };
+        const stop = (title, text) => {
           out.innerHTML =
-            '<div class="card err"><h1>This link is missing its card</h1><p>Ask whoever shared it to send it again.</p></div>';
+            '<div class="card"><h1>' + title + "</h1><p>" + text + "</p></div>";
+        };
+
+        // Everything rides after the #, which browsers never send to a server.
+        const hash = new URLSearchParams(location.hash.slice(1));
+        const token = hash.get("s");
+
+        // #c=: the whole card is in the link. Read-only, nothing stored.
+        if (!token) {
+          let card;
+          try {
+            let b = hash.get("c").replace(/-/g, "+").replace(/_/g, "/");
+            while (b.length % 4) b += "=";
+            const bytes = Uint8Array.from(atob(b), (ch) => ch.charCodeAt(0));
+            card = JSON.parse(new TextDecoder().decode(bytes));
+          } catch {
+            stop(
+              "This link is missing its card",
+              "Ask whoever shared it to send it again.",
+            );
+            return;
+          }
+          out.innerHTML = renderCard(card) + helpLink;
           return;
         }
-        const kindLabel =
-          {
-            appointment: "Appointment",
-            checklist: "Checklist",
-            meds: "Meds",
-            pickTime: "Pick a time",
-            careCard: "Care card",
-          }[card.kind] || "Card";
-        const title = card.title || kindLabel;
-        const headline =
-          card.kind === "careCard"
-            ? card.who
-              ? card.who + "'s care card"
-              : "Care card"
-            : card.kind === "meds"
-              ? card.who
-                ? card.who + "'s " + title
-                : title
-              : card.who
-                ? card.who + ": " + title
-                : title;
-        let status = "",
-          body = "";
-        if (card.kind === "appointment") {
-          const open = (card.claims || [])
-            .filter((c) => !c.by)
-            .map((c) => c.role.toLowerCase());
-          status = !(card.claims || []).length
-            ? ""
-            : open.length
-              ? "Still need: " + open.join(", ")
-              : "Everyone's covered";
-          body +=
-            '<div class="facts">' +
-            (card.when ? "<div>" + esc(when(card.when)) + "</div>" : "") +
-            (card.place ? "<div>" + esc(card.place) + "</div>" : "") +
-            (card.notes ? "<div>" + esc(card.notes) + "</div>" : "") +
-            "</div>";
-          body +=
-            '<div class="rows">' +
-            (card.claims || [])
-              .map(
-                (c) =>
-                  '<div class="row' +
-                  (c.by ? "" : " open") +
-                  '"><span>' +
-                  esc(c.role) +
-                  "</span><b>" +
-                  esc(c.by || "Who can?") +
-                  "</b></div>",
-              )
-              .join("") +
-            "</div>";
-        } else if (card.kind === "checklist") {
-          const items = card.items || [],
-            done = items.filter((i) => i.doneBy).length;
-          status =
-            done === items.length
-              ? "All " + items.length + " done"
-              : done +
-                " of " +
-                items.length +
-                " done, " +
-                (items.length - done) +
-                " left";
-          body +=
-            '<div class="rows">' +
-            items
-              .map(
-                (i) =>
-                  '<div class="row' +
-                  (i.doneBy ? " done" : "") +
-                  '"><span>' +
-                  esc(i.text) +
-                  "</span><b>" +
-                  esc(i.doneBy || "") +
-                  "</b></div>",
-              )
-              .join("") +
-            "</div>";
-        } else if (card.kind === "meds") {
-          const doses = (card.doses || []).slice().sort((a, b) => b.at - a.at);
-          status = doses.length
-            ? "Last given " + clock(doses[0].at) + " by " + doses[0].by
-            : "No dose logged yet";
-          if (doses.length && card.everyHours)
-            body +=
-              '<div class="facts"><div>Next dose ' +
-              esc(clock(doses[0].at + card.everyHours * 3600)) +
-              "</div></div>";
-          body +=
-            '<div class="rows">' +
-            doses
-              .slice(0, 8)
-              .map(
-                (d) =>
-                  '<div class="row"><span>' +
-                  esc(clock(d.at)) +
-                  "</span><b>" +
-                  esc(d.by) +
-                  "</b></div>",
-              )
-              .join("") +
-            "</div>";
-        } else if (card.kind === "pickTime") {
-          const opts = card.options || [];
-          const best = opts
-            .filter((o) => o.yes.length)
-            .sort((a, b) => b.yes.length - a.yes.length || a.at - b.at)[0];
-          status = best
-            ? clock(best.at) + " works for " + best.yes.length
-            : "Nobody has picked yet";
-          body +=
-            '<div class="rows">' +
-            opts
-              .map(
-                (o) =>
-                  '<div class="row"><span>' +
-                  esc(when(o.at)) +
-                  "</span><b>" +
-                  esc(o.yes.join(", ") || "Nobody yet") +
-                  "</b></div>",
-              )
-              .join("") +
-            "</div>";
-        } else if (card.kind === "careCard") {
-          body +=
-            '<div class="rows">' +
-            (card.sections || [])
-              .filter((s) => s.body.trim())
-              .map(
-                (s) =>
-                  '<div class="section' +
-                  (s.label === "Allergies" ? " alert" : "") +
-                  '"><div class="kind">' +
-                  esc(s.label) +
-                  "</div>" +
-                  esc(s.body).replace(
-                    /(\+?\d[\d\s().-]{8,}\d)/g,
-                    (n) =>
-                      '<a href="tel:' +
-                      n.replace(/[^\d+]/g, "") +
-                      '" style="color:inherit">' +
-                      n +
-                      "</a>",
-                  ) +
-                  "</div>",
-              )
-              .join("") +
-            "</div>";
+
+        // #s=<token>: the card lives on the server. Anyone with the link can
+        // see it and mark steps done, as the first name they give once.
+        if (!TOKEN_SHAPE.test(token)) {
+          stop(
+            "This link is broken",
+            "Ask whoever shared it to send it again.",
+          );
+          return;
         }
-        document.title = headline;
-        out.innerHTML =
-          '<div class="card"><div class="kind">' +
-          esc(kindLabel) +
-          "</div><h1>" +
-          esc(headline) +
-          "</h1>" +
-          (status ? '<div class="status">' + esc(status) + "</div>" : "") +
-          (card.lastAction
-            ? '<div class="last">' + esc(card.lastAction) + "</div>"
-            : "") +
-          body +
-          "</div>" +
-          '<a class="btn" href="sms:+17858934136">Text Florence for help with this</a>';
+
+        let state = null;
+        let me = cleanName(store.get(NAME_KEY));
+        let asking = !me;
+        let pending = null; // a tap made before we knew the name
+        let busy = false;
+
+        function drawWho() {
+          if (asking) {
+            whoEl.innerHTML =
+              '<form class="ask" id="ask"><label for="name">What\'s your first name?</label>' +
+              "<p>So the family knows who did what. Asked once, kept on this phone.</p>" +
+              '<input id="name" name="name" autocomplete="given-name" maxlength="' +
+              MAX_NAME +
+              '" value="' +
+              esc(me) +
+              '" required /><button class="big" type="submit">' +
+              (pending ? "Save and mark done" : "Save") +
+              "</button></form>";
+            const form = document.getElementById("ask");
+            form.addEventListener("submit", (e) => {
+              e.preventDefault();
+              const name = cleanName(form.elements.name.value);
+              if (!name) return;
+              me = name;
+              store.set(NAME_KEY, me);
+              asking = false;
+              drawWho();
+              draw();
+              if (pending) {
+                const p = pending;
+                pending = null;
+                act(p.id, p.done);
+              }
+            });
+            return;
+          }
+          whoEl.innerHTML =
+            '<div class="me">You\'re ' +
+            esc(me) +
+            ' <button class="link" id="change">(change)</button></div>';
+          document.getElementById("change").addEventListener("click", () => {
+            asking = true;
+            drawWho();
+            document.getElementById("name").focus();
+          });
+        }
+
+        function draw() {
+          if (!state) return;
+          const live = state.card.kind === "checklist";
+          out.innerHTML = renderCard(state.card, { live, me, busy }) + helpLink;
+        }
+
+        async function act(id, done) {
+          if (busy) return;
+          if (!me) {
+            pending = { id, done };
+            asking = true;
+            drawWho();
+            document.getElementById("name").focus();
+            return;
+          }
+          busy = true;
+          say("Saving...");
+          draw();
+          const result = await saveDone(token, state, id, done, me, fetch);
+          state = result.state;
+          busy = false;
+          say(result.message, result.ok ? "ok" : "bad");
+          draw();
+        }
+
+        out.addEventListener("click", (e) => {
+          const b = e.target.closest("button[data-done],button[data-undo]");
+          if (!b || b.disabled) return;
+          if (b.dataset.done) act(b.dataset.done, true);
+          else act(b.dataset.undo, false);
+        });
+
+        async function load(quiet) {
+          try {
+            const fresh = await fetchCard(token, fetch);
+            if (busy) return;
+            state = fresh;
+            draw();
+          } catch (e) {
+            if (quiet && state) return;
+            out.innerHTML =
+              '<div class="card"><h1>' +
+              (e.status === 404
+                ? "This card is gone"
+                : "Couldn't load the card") +
+              "</h1><p>" +
+              esc(problem(e.status)) +
+              "</p>" +
+              (e.status === 404
+                ? ""
+                : '<button class="big" id="retry">Try again</button>') +
+              "</div>";
+            const retry = document.getElementById("retry");
+            if (retry) retry.addEventListener("click", () => load());
+          }
+        }
+
+        drawWho();
+        out.innerHTML = '<div class="card"><p>Loading the card...</p></div>';
+        load();
+        // Pick up what the rest of the family did while this tab sat open.
+        setInterval(() => {
+          if (document.visibilityState === "visible" && !busy) load(true);
+        }, 30000);
+        document.addEventListener("visibilitychange", () => {
+          if (document.visibilityState === "visible" && !busy) load(true);
+        });
       })();
     </script>
   </body>
