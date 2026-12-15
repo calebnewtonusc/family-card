@@ -8,7 +8,7 @@
     <!-- connect-src must list SERVER_URL (set in the script below). Change both together. -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src http://localhost:8790; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://blaine-insectival-yoko.ngrok-free.dev; img-src 'self' data:; base-uri 'none'; form-action 'none'"
     />
     <title>Family card</title>
     <style>
@@ -269,7 +269,7 @@
       (function () {
         // Where shared cards live. Local for development; this becomes the
         // deployed card server's URL (and connect-src in the CSP above with it).
-        const SERVER_URL = "http://localhost:8790";
+        const SERVER_URL = "https://blaine-insectival-yoko.ngrok-free.dev";
 
         // Nothing in this script logs a card, a name or a token: cards hold
         // health details. Keep it that way.
@@ -591,6 +591,9 @@
           cache: "no-store",
           credentials: "omit",
           referrerPolicy: "no-referrer",
+          // The temporary ngrok tunnel shows browsers a warning page unless
+          // this header is sent. Harmless once the server moves to Railway.
+          headers: { "ngrok-skip-browser-warning": "1" },
         };
         const cardURL = (token) =>
           SERVER_URL + "/cards/" + encodeURIComponent(token);
@@ -623,7 +626,7 @@
             return await fetchImpl(cardURL(token), {
               ...NO_TRACE,
               method: "PUT",
-              headers: { "Content-Type": "application/json" },
+              headers: { ...NO_TRACE.headers, "Content-Type": "application/json" },
               body: JSON.stringify({ card, baseVersion }),
             });
           } catch {
